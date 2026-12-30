@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>行李打包清單 v1.5.1</title>
+<title>行李打包清單 v1.6.0</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjE0IiB5PSIxOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0iIzJmODBlZCIvPgo8cGF0aCBkPSJNMjQgMTh2LTVjMC0zIDItNSA1LTVoNmMzIDAgNSAyIDUgNXY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjgwZWQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxyZWN0IHg9IjIwIiB5PSIyNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIzNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9IjIyIiBjeT0iNTciIHI9IjMiIGZpbGw9IiMzMzMiLz4KPGNpcmNsZSBjeD0iNDIiIGN5PSI1NyIgcj0iMyIgZmlsbD0iIzMzMyIvPgo8L3N2Zz4=">
 <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjE0IiB5PSIxOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0iIzJmODBlZCIvPgo8cGF0aCBkPSJNMjQgMTh2LTVjMC0zIDItNSA1LTVoNmMzIDAgNSAyIDUgNXY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjgwZWQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxyZWN0IHg9IjIwIiB5PSIyNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIzNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9IjIyIiBjeT0iNTciIHI9IjMiIGZpbGw9IiMzMzMiLz4KPGNpcmNsZSBjeD0iNDIiIGN5PSI1NyIgcj0iMyIgZmlsbD0iIzMzMyIvPgo8L3N2Zz4=">
 <style>
@@ -189,10 +189,11 @@ dialog::backdrop{background:rgba(0,0,0,.32)}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="title-row">
-      <div class="app-title">🧳 行李打包清單 <span class="subtle">v1.5.1</span></div>
+      <div class="app-title">🧳 行李打包清單 <span class="subtle">v1.6.0</span></div>
       <div class="trip-title" id="tripTitle"></div>
       <div class="spacer"></div>
-            <button class="btn primary" onclick="openShareDialog()">產生分享版 HTML</button>
+      <button class="btn" id="cloudBtn" onclick="openCloudDialog()" hidden></button>
+      <button class="btn primary" onclick="openShareDialog()">產生分享版 HTML</button>
       <button class="btn" onclick="exportData()">匯出 JSON</button>
       <label class="btn">匯入 JSON<input id="importFile" type="file" accept=".json" hidden onchange="importData(event)"></label>
     </div>
@@ -229,6 +230,43 @@ dialog::backdrop{background:rgba(0,0,0,.32)}
   <div class="form-row"><label>套用舊旅程</label><select id="tripCopy"></select></div>
   <div class="notice small">新旅程永遠讀取最新版「總清單」；若套用舊旅程，只會複製當時的「應準備」選擇，不會把舊清單整份複製一份。</div>
   <div class="dialog-actions"><button class="btn" onclick="tripDlg.close()">取消</button><button class="btn primary" onclick="createTrip()">建立</button></div>
+</dialog>
+
+<dialog id="cloudDlg">
+  <h2>雲端同步</h2>
+  <div id="cloudText"></div>
+  <div class="subtle" id="cloudUser" style="margin-top:8px"></div>
+  <div class="notice small" id="cloudInApp" style="margin-top:12px" hidden>
+    LINE、Facebook 等 App 內建的瀏覽器無法登入 Google。請
+    <a id="cloudExternal" href="#">改用外部瀏覽器開啟</a>；若沒有反應，請從右上角選單選「用其他瀏覽器開啟」。
+  </div>
+  <div class="apply-box" id="cloudMembers" hidden>
+    <div style="font-weight:800;margin-bottom:6px">家人名單</div>
+    <div class="help">名單上的 Google 帳號登入後，可以一起看和編輯所有旅程與總清單。只有你看得到這一區。</div>
+    <div id="memberList"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <input id="memberEmail" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="家人的 Gmail">
+      <button class="btn" style="white-space:nowrap" onclick="addMember()">加入</button>
+    </div>
+  </div>
+  <div class="dialog-actions">
+    <button class="btn" id="cloudOutBtn" onclick="cloudSignOut()" hidden>登出</button>
+    <button class="btn" id="cloudRetryBtn" onclick="cloudListen()" hidden>重新連線</button>
+    <button class="btn" onclick="cloudDlg.close()">關閉</button>
+    <button class="btn primary" id="cloudInBtn" onclick="cloudSignIn()">用 Google 登入</button>
+  </div>
+</dialog>
+
+<dialog id="firstSyncDlg" oncancel="event.preventDefault()">
+  <h2>第一次同步</h2>
+  <div id="firstSyncText"></div>
+  <div class="notice small" style="margin-top:12px">按下後會先自動下載一份這台裝置的 JSON 備份。「合併」以雲端為主，再補上這台才有的旅程、物品與勾選。</div>
+  <div class="dialog-actions" style="flex-wrap:wrap">
+    <button class="btn" onclick="cancelFirstSync()">先不要</button>
+    <button class="btn" id="firstSyncMerge" onclick="firstSync('merge')">合併兩邊</button>
+    <button class="btn primary" id="firstSyncUse" onclick="firstSync('use')">使用雲端資料</button>
+    <button class="btn primary" id="firstSyncUpload" onclick="firstSync('upload')">上傳這台的資料</button>
+  </div>
 </dialog>
 
 <dialog id="shareDlg">
@@ -351,8 +389,10 @@ let prepareCategoryFilter='全部';
 let masterCategoryFilter='全部';
 const SHARE_TARGET=null;
 const SHARE_INCLUDE_SHARED=false;
+// Firebase 專案設定。這組值本來就會公開在網頁裡，資料安全由 firestore.rules 把關。null＝不啟用雲端。
+const FIREBASE_CONFIG=null;
 const $=s=>document.querySelector(s);
-const save=()=>localStorage.setItem(KEY,JSON.stringify(db));
+const save=()=>{ localStorage.setItem(KEY,JSON.stringify(db)); cloudQueue(); };
 const trip=()=>db.trips.find(t=>t.id===db.currentTrip)||db.trips[0]||null;
 
 function catClass(cat){
@@ -1016,8 +1056,13 @@ function exportShareHtml(){
   };
 
   // 取目前整份程式碼，並把此刻資料快照嵌入新的 HTML。
-  let source='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-  const snapshot=JSON.stringify(shareDb).replace(/</g,'\u003c');
+  // 先清掉畫面上已產生的內容（其他旅程、登入帳號等）與登入元件，只留程式本身。
+  const page=document.documentElement.cloneNode(true);
+  page.querySelectorAll('main section,#tripTitle,#memberList,#cloudUser,#cloudText,#firstSyncText,#shareTripLabel,dialog select').forEach(x=>x.replaceChildren());
+  page.querySelectorAll('iframe,script[src],#cloudBtn').forEach(x=>x.remove());
+  page.querySelectorAll('dialog[open]').forEach(x=>x.removeAttribute('open'));
+  let source='<!DOCTYPE html>\n'+page.outerHTML;
+  const snapshot=JSON.stringify(shareDb).replace(/</g,'\\u003c');
 
   // 每一份分享檔使用獨立 localStorage key。
   const shareId='packing_share_'+Date.now();
@@ -1028,29 +1073,23 @@ function exportShareHtml(){
 
   source=source.replace(
     "let db = JSON.parse(localStorage.getItem(KEY)||'null') || seed;",
-    "const SHARE_SNAPSHOT="+snapshot+";\nlet db = JSON.parse(localStorage.getItem(KEY)||'null') || SHARE_SNAPSHOT;"
+    ()=>"const SHARE_SNAPSHOT="+snapshot+";\nlet db = JSON.parse(localStorage.getItem(KEY)||'null') || SHARE_SNAPSHOT;"
   );
 
   // 分享版限制為指定人物。
   source=source.replace(
     "const SHARE_TARGET=null;",
-    "const SHARE_TARGET="+JSON.stringify(target)+";"
+    ()=>"const SHARE_TARGET="+JSON.stringify(target).replace(/</g,'\\u003c')+";"
   );
   source=source.replace(
     "const SHARE_INCLUDE_SHARED=false;",
     "const SHARE_INCLUDE_SHARED="+JSON.stringify(includeShared)+";"
   );
 
-  // 分享版預設直接進入打包頁籤。
-  source=source.replace(
-    "showView('prepare');",
-    "showView('pack');"
-  );
-
   // 分享版標示
   source=source.replace(
-    /行李打包清單 <span class="subtle">v1\.5<\/span>/,
-    '行李打包清單 <span class="subtle">分享版｜'+esc(target)+(includeShared?'＋共用':'')+'</span>'
+    /行李打包清單 <span class="subtle">v[^<]*<\/span>/,
+    ()=>'行李打包清單 <span class="subtle">分享版｜'+esc(target)+(includeShared?'＋共用':'')+'</span>'
   );
 
   // 移除「產生分享版」按鈕，避免在分享檔裡再次產生分享檔。
@@ -1090,12 +1129,376 @@ function exportData(){
 }
 function importData(e){
   const f=e.target.files[0]; if(!f)return;
-  const r=new FileReader(); r.onload=()=>{try{db=JSON.parse(r.result);save();render()}catch(err){alert('JSON 格式錯誤')}};r.readAsText(f);e.target.value='';
+  const r=new FileReader(); r.onload=()=>{try{
+    const next=JSON.parse(r.result);
+    if(!Array.isArray(next?.master)||!Array.isArray(next?.trips)) throw new Error('缺少總清單或旅程');
+    if(cloud.ready){
+      if(!confirm('目前已開啟雲端同步。匯入會取代全家共用的資料，所有人的裝置都會跟著改變。\n\n按「確定」會先下載一份目前資料的備份，再匯入。')) return;
+      exportData();
+    }
+    next.categories ??= [...new Set(next.master.map(x=>x.cat))];
+    db=next;save();render();
+  }catch(err){alert('JSON 格式錯誤')}};r.readAsText(f);e.target.value='';
 }
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escAttr(s=''){return esc(s).replace(/`/g,'&#96;')}
 function js(s=''){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
-showView('prepare');
+/* ===================== 雲端同步（Firebase） =====================
+   - 資料照舊先寫入 localStorage；登入後才在背景同步。
+   - 比對單位是「每一個欄位」：不同人改不同東西不會互相覆蓋；同一格以最後送達的為準。
+   - cloud.shadow：目前已知的雲端內容；BASE：上次確認與雲端一致的內容（存在本機），
+     兩者用來算出「這台裝置改了什麼」，離線或關閉網頁後也能補同步。
+   - 目前開啟哪一趟旅程（currentTrip）是各裝置自己的，不同步。 */
+const cloudEnabled=!!FIREBASE_CONFIG && SHARE_TARGET===null;
+const BASE_KEY=KEY+'_cloud_base_'+(FIREBASE_CONFIG?.projectId||'');
+const BACKUP_KEY=KEY+'_before_cloud';
+const cloud={fb:null,loading:false,user:null,unsub:null,ready:false,asking:false,latest:null,
+  shadow:null,pending:false,offline:false,error:'',timer:null,renderTimer:null,pressing:false};
+
+// ---------- 資料 <-> 欄位清單 ----------
+function ensureOrder(list,get,set){
+  // 保留清單原本的順序：缺序號的補在前後兩項之間，順序不合時整份重編。
+  list.forEach((x,i)=>{
+    if(typeof get(x)==='number') return;
+    const prev=i?get(list[i-1]):0;
+    const next=list.slice(i+1).map(get).find(v=>typeof v==='number');
+    set(x,next!==undefined && next>prev ? (prev+next)/2 : prev+1);
+  });
+  if(list.some((x,i)=>i && get(x)<get(list[i-1]))) list.forEach((x,i)=>set(x,i+1));
+}
+function toLeaves(d){
+  d.catOrd ??= {};
+  ensureOrder(d.categories,c=>d.catOrd[c],(c,v)=>{d.catOrd[c]=v});
+  ensureOrder(d.master,i=>i.ord,(i,v)=>{i.ord=v});
+  ensureOrder(d.trips,t=>t.ord,(t,v)=>{t.ord=v});
+  const out=new Map();
+  const put=(path,v)=>{
+    if(v===undefined || (v && typeof v==='object' && !Array.isArray(v))) return;
+    out.set(JSON.stringify(path),JSON.stringify(v));
+  };
+  d.categories.forEach(c=>{ if(c) put(['master','cats',c],d.catOrd[c]); });
+  d.master.forEach(i=>Object.keys(i).forEach(k=>{ if(k!=='id') put(['master','items',i.id,k],i[k]); }));
+  d.trips.forEach(t=>{
+    const doc='trip_'+t.id;
+    Object.keys(t).forEach(k=>{ if(!['id','states','notes','deleted'].includes(k)) put([doc,k],t[k]); });
+    // 只記「有勾選」與「有內容」，沒勾選等同不存在。
+    for(const [item,people] of Object.entries(t.states||{})) for(const [p,s] of Object.entries(people||{})){
+      if(!s?.need) continue;
+      put([doc,'states',item,p,'need'],true);
+      if(s.packed) put([doc,'states',item,p,'packed'],true);
+    }
+    for(const [item,people] of Object.entries(t.notes||{})) for(const [p,n] of Object.entries(people||{})){
+      if(n) put([doc,'notes',item,p],n);
+    }
+  });
+  return out;
+}
+function nest(target,path,value){
+  let o=target;
+  path.slice(0,-1).forEach(k=>{
+    if(!Object.hasOwn(o,k)) Object.defineProperty(o,k,{value:{},enumerable:true,writable:true,configurable:true});
+    o=o[k];
+  });
+  o[path.at(-1)]=value;
+}
+function fromLeaves(leaves){
+  const docs={};
+  leaves.forEach((v,k)=>nest(docs,JSON.parse(k),JSON.parse(v)));
+  const byOrd=(a,b)=>(a.ord??Infinity)-(b.ord??Infinity)||String(a.id).localeCompare(String(b.id));
+  const m=docs.master||{};
+  const catOrd={...(m.cats||{})};
+  const master=Object.entries(m.items||{}).map(([id,i])=>({id,...i})).filter(i=>i.name&&i.cat).sort(byOrd);
+  const categories=Object.keys(catOrd).sort((a,b)=>catOrd[a]-catOrd[b]||a.localeCompare(b));
+  master.forEach(i=>{ if(!categories.includes(i.cat)) categories.push(i.cat); });
+  const trips=Object.entries(docs).filter(([d,t])=>d.startsWith('trip_')&&t.name)
+    .map(([d,t])=>({id:d.slice(5),...t,people:t.people||[],states:t.states||{},notes:t.notes||{}})).sort(byOrd);
+  return {master,trips,categories,catOrd};
+}
+function docsToLeaves(snap){
+  const out=new Map();
+  const walk=(path,v)=>{
+    if(v && typeof v==='object' && !Array.isArray(v)) Object.entries(v).forEach(([k,x])=>walk([...path,k],x));
+    else out.set(JSON.stringify(path),JSON.stringify(v));
+  };
+  snap.docs.forEach(d=>{ const data=d.data(); if(!data.deleted) walk([d.id],data); });
+  return out;
+}
+const sameLeaves=(a,b)=>a.size===b.size && [...a].every(([k,v])=>b.get(k)===v);
+
+// ---------- 合併 ----------
+function entityOf(key){ // 旅程或物品；類別沒有上層實體
+  const p=JSON.parse(key);
+  if(p[0]!=='master') return p[0];
+  return p[1]==='items' ? 'item_'+p[2] : null;
+}
+const entitySet=leaves=>new Set([...leaves.keys()].map(entityOf));
+function mergeLeaves(base,local,remote){
+  // 把「base→local」的改動套到 remote 上。別人已刪掉的旅程／物品不會被復活。
+  const out=new Map(remote), eb=entitySet(base), el=entitySet(local), er=entitySet(remote);
+  local.forEach((v,k)=>{
+    if(base.get(k)===v) return;
+    const e=entityOf(k);
+    if(e && eb.has(e) && !er.has(e)) return;
+    out.set(k,v);
+  });
+  base.forEach((v,k)=>{ if(!local.has(k)) out.delete(k); });
+  [...out.keys()].forEach(k=>{ const e=entityOf(k); if(e && eb.has(e) && !el.has(e)) out.delete(k); });
+  return out;
+}
+function unionLeaves(local,remote){
+  // 首次合併：雲端為主，補上這台才有的東西；同名同類別的物品視為同一個。
+  const L=fromLeaves(local), R=fromLeaves(remote);
+  const rid=new Set(R.master.map(i=>i.id)), byName=new Map(R.master.map(i=>[i.name+'\n'+i.cat,i.id]));
+  const remap=new Map();
+  L.master.forEach(i=>{ const same=byName.get(i.name+'\n'+i.cat); if(!rid.has(i.id)&&same) remap.set(i.id,same); });
+  const out=new Map(remote), er=entitySet(remote);
+  local.forEach((v,k)=>{
+    const p=JSON.parse(k);
+    if(p[0]==='master' && p[1]==='items' && remap.has(p[2])) return;
+    if((p[1]==='states'||p[1]==='notes') && remap.has(p[2])) p[2]=remap.get(p[2]);
+    const e=entityOf(k);
+    if(e && er.has(e) && p[1]!=='states' && p[1]!=='notes') return;
+    const nk=JSON.stringify(p);
+    if(!out.has(nk)) out.set(nk,v);
+  });
+  return out;
+}
+
+// ---------- 本機狀態 ----------
+function loadBase(){
+  try{ const a=JSON.parse(localStorage.getItem(BASE_KEY)||'null'); return a?new Map(a):null; }catch{ return null; }
+}
+function saveBase(leaves){ try{ localStorage.setItem(BASE_KEY,JSON.stringify([...leaves])); }catch(e){ console.warn(e); } }
+function adoptLeaves(leaves){
+  const changed=!sameLeaves(toLeaves(db),leaves);
+  if(changed){
+    const cur=db.currentTrip;
+    db=fromLeaves(leaves);
+    db.currentTrip=db.trips.some(t=>t.id===cur)?cur:(sortedTrips()[0]?.id||null);
+    cloudRender();
+  }
+  localStorage.setItem(KEY,JSON.stringify(db));
+}
+function cloudRender(){
+  // 正在打字、選單開著或手指還按著時先不重畫，避免打斷操作。
+  clearTimeout(cloud.renderTimer);
+  const a=document.activeElement;
+  if(cloud.pressing || (a?.closest('main') && a.matches('input[type=text],select'))){
+    cloud.renderTimer=setTimeout(cloudRender,250);
+    return;
+  }
+  const scrollX=$('.table-wrap')?.scrollLeft||0;
+  const draft=$('#newItemName')?.value||'', draftCat=$('#newItemCat')?.value;
+  render();
+  if($('.table-wrap')) $('.table-wrap').scrollLeft=scrollX;
+  if(draft){ $('#newItemName').value=draft; if(db.categories.includes(draftCat)) $('#newItemCat').value=draftCat; }
+}
+
+// ---------- 上傳 ----------
+function cloudQueue(){
+  if(!cloudEnabled || !cloud.ready) return;
+  clearTimeout(cloud.timer);
+  cloud.timer=setTimeout(cloudPush,400);
+}
+function cloudPush(){
+  clearTimeout(cloud.timer);
+  if(!cloud.ready) return;
+  const F=cloud.fb.F, from=cloud.shadow, to=toLeaves(db);
+  if(sameLeaves(from,to)) return;
+  const docOf=k=>JSON.parse(k)[0];
+  const fromDocs=new Set([...from.keys()].map(docOf)), toDocs=new Set([...to.keys()].map(docOf));
+  const data={};
+  to.forEach((v,k)=>{ if(from.get(k)!==v) nest(data,JSON.parse(k),JSON.parse(v)); });
+  from.forEach((v,k)=>{ const d=docOf(k); if(!to.has(k) && (d==='master'||toDocs.has(d))) nest(data,JSON.parse(k),F.deleteField()); });
+  const batch=F.writeBatch(cloud.fb.fs), ref=id=>F.doc(cloud.fb.packing,id);
+  Object.entries(data).forEach(([id,v])=>{
+    if(id==='master'||fromDocs.has(id)) batch.set(ref(id),v,{merge:true}); else batch.set(ref(id),v);
+  });
+  fromDocs.forEach(id=>{ if(id!=='master' && !toDocs.has(id)) batch.set(ref(id),{deleted:true}); });
+  cloud.shadow=to; cloud.pending=true; cloudPaint();
+  batch.commit().catch(e=>{
+    // 被拒絕：保留這台的修改在本機，停止同步並告知。
+    cloudStop();
+    adoptLeaves(mergeLeaves(from,to,toLeaves(db)));
+    cloudFail(e);
+  });
+}
+
+// ---------- 下載 ----------
+function onCloudSnapshot(snap){
+  cloud.offline=snap.metadata.fromCache;
+  cloud.pending=snap.metadata.hasPendingWrites;
+  if(!cloud.ready && cloud.offline) return cloudPaint();
+  const remote=docsToLeaves(snap);
+  if(!cloud.ready){
+    cloud.latest=remote;
+    const base=loadBase();
+    if(base && remote.size) return cloudLink(mergeLeaves(base,toLeaves(db),remote));
+    if(remote.size && !localStorage.getItem(KEY)) return cloudLink(remote); // 全新裝置，直接用雲端
+    return askFirstSync();
+  }
+  if(!remote.size && cloud.shadow.size){
+    cloudStop();
+    cloud.error='雲端資料是空的，已停止同步以保護這台裝置的資料。重新整理後可再次上傳。';
+    return cloudPaint();
+  }
+  const local=toLeaves(db);
+  const edited=!sameLeaves(cloud.shadow,local);
+  const merged=edited?mergeLeaves(cloud.shadow,local,remote):remote;
+  cloud.shadow=remote;
+  adoptLeaves(merged);
+  if(!cloud.pending && !cloud.offline) saveBase(remote);
+  if(edited) cloudQueue();
+  cloudPaint();
+}
+function cloudLink(leaves){
+  cloud.shadow=cloud.latest; cloud.ready=true; cloud.asking=false;
+  adoptLeaves(leaves);
+  if(cloud.latest.size) saveBase(cloud.latest);
+  cloudPush(); cloudPaint();
+}
+function askFirstSync(){
+  if(cloud.asking){ paintFirstSync(); return; }
+  cloud.asking=true; paintFirstSync(); cloudPaint();
+  document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  firstSyncDlg.showModal();
+}
+function paintFirstSync(){
+  const empty=!cloud.latest.size, r=fromLeaves(cloud.latest);
+  $('#firstSyncText').textContent=empty
+    ? `雲端目前還沒有資料。要把這台裝置的資料（${db.trips.length} 趟旅程、${db.master.length} 項物品）上傳，作為全家共用的起點嗎？`
+    : `雲端有 ${r.trips.length} 趟旅程、${r.master.length} 項物品；這台裝置有 ${db.trips.length} 趟旅程、${db.master.length} 項物品。要怎麼處理？`;
+  $('#firstSyncUpload').hidden=!empty;
+  $('#firstSyncUse').hidden=$('#firstSyncMerge').hidden=empty;
+}
+function firstSync(mode){
+  if(!cloud.latest) return;
+  if(mode==='upload' && cloud.latest.size) return paintFirstSync(); // 剛好有別台先上傳了
+  localStorage.setItem(BACKUP_KEY,JSON.stringify(db));
+  exportData();
+  firstSyncDlg.close();
+  const local=toLeaves(db);
+  cloudLink(mode==='upload'?local:mode==='merge'?unionLeaves(local,cloud.latest):cloud.latest);
+}
+function cancelFirstSync(){ firstSyncDlg.close(); cloud.asking=false; cloudSignOut(); }
+
+// ---------- 登入與連線 ----------
+async function cloudInit(){
+  if(!cloudEnabled || cloud.fb || cloud.loading) return;
+  cloud.loading=true; cloudPaint();
+  try{
+    const url='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+    const [A,U,F]=await Promise.all(['app','auth','firestore'].map(m=>import(url+m+'.js')));
+    const app=A.initializeApp(FIREBASE_CONFIG), auth=U.getAuth(app), fs=F.getFirestore(app);
+    /*TEST-HOOK*/
+    cloud.fb={U,F,auth,fs,packing:F.collection(fs,'families','home','packing'),members:F.collection(fs,'families','home','members')};
+    U.onAuthStateChanged(auth,user=>{ cloudStop(); cloud.user=user; cloud.error=''; if(user) cloudListen(); cloudPaint(); });
+  }catch(e){ console.warn('雲端元件載入失敗，先以本機模式使用',e); }
+  cloud.loading=false; cloudPaint();
+}
+function cloudListen(){
+  cloudStop(); cloud.error='';
+  cloud.unsub=cloud.fb.F.onSnapshot(cloud.fb.packing,{includeMetadataChanges:true},onCloudSnapshot,e=>{ cloudStop(); cloudFail(e); });
+  cloudPaint();
+}
+function cloudStop(){
+  clearTimeout(cloud.timer);
+  cloud.unsub?.(); cloud.unsub=null;
+  cloud.ready=cloud.pending=cloud.offline=cloud.asking=false; cloud.shadow=cloud.latest=null;
+  if(firstSyncDlg.open) firstSyncDlg.close();
+}
+function cloudFail(e){
+  console.warn(e);
+  cloud.error=e?.code==='permission-denied'
+    ? '這個 Google 帳號不在家人名單上，請管理者先加入。這台裝置的資料不受影響。'
+    : '同步停止：'+(e?.message||e)+'。資料仍保存在這台裝置。';
+  cloudPaint();
+}
+const inAppBrowser=()=>/\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+async function cloudSignIn(){
+  if(!cloud.fb){ cloudInit(); return; }
+  const {U,auth}=cloud.fb, provider=new U.GoogleAuthProvider();
+  provider.setCustomParameters({prompt:'select_account'});
+  try{ await U.signInWithPopup(auth,provider); }
+  catch(e){
+    if(['auth/popup-closed-by-user','auth/cancelled-popup-request'].includes(e.code)) return;
+    cloud.error={
+      'auth/popup-blocked':'瀏覽器擋住了登入視窗，請允許彈出視窗後再試一次。',
+      'auth/unauthorized-domain':'這個網址還沒加入 Firebase 的授權網域。',
+      'auth/network-request-failed':'目前連不上網路，請稍後再試。'
+    }[e.code]||'登入失敗：'+(e.message||e);
+    cloudPaint();
+  }
+}
+async function cloudSignOut(){
+  if(cloud.ready) cloudPush();
+  cloudStop();
+  await cloud.fb?.U.signOut(cloud.fb.auth);
+}
+
+// ---------- 畫面 ----------
+function cloudStatus(){
+  if(cloud.error) return ['⚠️ 同步停止',cloud.error];
+  if(!cloud.fb) return cloud.loading?['☁️ 連線中…','正在連線。']:['☁️ 離線','目前連不上雲端，資料先存在這台裝置，連線後會自動補同步。'];
+  if(!cloud.user) return ['☁️ 登入同步','用 Google 帳號登入，就能和家人共用同一份行李清單。不登入也能照常使用，資料只存在這台裝置。'];
+  if(cloud.offline||!navigator.onLine) return ['☁️ 離線','目前沒有網路，修改先存在這台裝置，連線後會自動補同步。'];
+  if(!cloud.ready) return ['☁️ 連線中…','正在讀取雲端資料。'];
+  if(cloud.pending) return ['☁️ 同步中…','正在上傳修改。'];
+  return ['☁️ 已同步','資料已和雲端一致，家人的修改會自動出現。'];
+}
+function cloudPaint(){
+  if(!cloudEnabled) return;
+  const [label,text]=cloudStatus();
+  $('#cloudBtn').hidden=false;
+  $('#cloudBtn').textContent=label;
+  $('#cloudText').textContent=text;
+  $('#cloudUser').textContent=cloud.user?'登入帳號：'+cloud.user.email:'';
+  $('#cloudInApp').hidden=!!cloud.user||!inAppBrowser();
+  $('#cloudInBtn').hidden=!!cloud.user||inAppBrowser();
+  $('#cloudInBtn').disabled=!cloud.fb;
+  $('#cloudRetryBtn').hidden=!(cloud.user&&cloud.error);
+  $('#cloudOutBtn').hidden=!cloud.user;
+  if(!cloud.user) $('#cloudMembers').hidden=true;
+}
+function openCloudDialog(){
+  const u=new URL(location.href); u.searchParams.set('openExternalBrowser','1');
+  $('#cloudExternal').href=u.href;
+  cloudInit(); cloudPaint(); cloudDlg.showModal(); loadMembers();
+}
+async function loadMembers(){
+  // 只有管理者讀得到名單；其他人會被規則拒絕，區塊保持隱藏。
+  $('#cloudMembers').hidden=true;
+  if(!cloud.user) return;
+  try{
+    const s=await cloud.fb.F.getDocsFromServer(cloud.fb.members);
+    $('#memberList').innerHTML=s.docs.map(d=>`<div class="category-row"><span>${esc(d.id)}</span><button class="btn" data-email="${escAttr(d.id)}" onclick="removeMember(this.dataset.email)">移除</button></div>`).join('')||'<div class="subtle">目前只有你自己。</div>';
+    $('#cloudMembers').hidden=false;
+  }catch(e){ if(e.code!=='permission-denied') console.warn(e); }
+}
+async function addMember(){
+  const email=$('#memberEmail').value.trim().toLowerCase();
+  if(!/^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(email)) return alert('請輸入完整的 Google 帳號 Email');
+  try{ await cloud.fb.F.setDoc(cloud.fb.F.doc(cloud.fb.members,email),{addedAt:Date.now()}); $('#memberEmail').value=''; }
+  catch(e){ alert('加入失敗：'+(e.message||e)); }
+  loadMembers();
+}
+async function removeMember(email){
+  if(!confirm(`把 ${email} 移出家人名單？對方將無法再讀寫雲端資料，但對方裝置上已有的副本不會被刪除。`)) return;
+  try{ await cloud.fb.F.deleteDoc(cloud.fb.F.doc(cloud.fb.members,email)); }
+  catch(e){ alert('移除失敗：'+(e.message||e)); }
+  loadMembers();
+}
+if(cloudEnabled){
+  addEventListener('online',()=>{ cloudInit(); cloudPaint(); });
+  addEventListener('offline',cloudPaint);
+  addEventListener('pointerdown',()=>{cloud.pressing=true},true);
+  ['pointerup','pointercancel'].forEach(n=>addEventListener(n,()=>setTimeout(()=>{cloud.pressing=false},50),true));
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden) cloudPush(); });
+}
+
+// 分享版直接進入打包頁籤。
+showView(SHARE_TARGET===null?'prepare':'pack');
+cloudInit();
 </script>
 </body>
 </html>
