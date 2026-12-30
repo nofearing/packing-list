@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>行李打包清單 v1.6.0</title>
+<title>行李打包清單 v1.6.1</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjE0IiB5PSIxOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0iIzJmODBlZCIvPgo8cGF0aCBkPSJNMjQgMTh2LTVjMC0zIDItNSA1LTVoNmMzIDAgNSAyIDUgNXY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjgwZWQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxyZWN0IHg9IjIwIiB5PSIyNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIzNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9IjIyIiBjeT0iNTciIHI9IjMiIGZpbGw9IiMzMzMiLz4KPGNpcmNsZSBjeD0iNDIiIGN5PSI1NyIgcj0iMyIgZmlsbD0iIzMzMyIvPgo8L3N2Zz4=">
 <link rel="shortcut icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxyZWN0IHg9IjE0IiB5PSIxOCIgd2lkdGg9IjM2IiBoZWlnaHQ9IjM2IiByeD0iOCIgZmlsbD0iIzJmODBlZCIvPgo8cGF0aCBkPSJNMjQgMTh2LTVjMC0zIDItNSA1LTVoNmMzIDAgNSAyIDUgNXY1IiBmaWxsPSJub25lIiBzdHJva2U9IiMyZjgwZWQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CjxyZWN0IHg9IjIwIiB5PSIyNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxyZWN0IHg9IjIwIiB5PSIzNyIgd2lkdGg9IjI0IiBoZWlnaHQ9IjQiIHJ4PSIyIiBmaWxsPSIjZmZmIi8+CjxjaXJjbGUgY3g9IjIyIiBjeT0iNTciIHI9IjMiIGZpbGw9IiMzMzMiLz4KPGNpcmNsZSBjeD0iNDIiIGN5PSI1NyIgcj0iMyIgZmlsbD0iIzMzMyIvPgo8L3N2Zz4=">
 <style>
@@ -189,7 +189,7 @@ dialog::backdrop{background:rgba(0,0,0,.32)}
 <header class="topbar">
   <div class="topbar-inner">
     <div class="title-row">
-      <div class="app-title">🧳 行李打包清單 <span class="subtle">v1.6.0</span></div>
+      <div class="app-title">🧳 行李打包清單 <span class="subtle">v1.6.1</span></div>
       <div class="trip-title" id="tripTitle"></div>
       <div class="spacer"></div>
       <button class="btn" id="cloudBtn" onclick="openCloudDialog()" hidden></button>
@@ -242,7 +242,7 @@ dialog::backdrop{background:rgba(0,0,0,.32)}
   </div>
   <div class="apply-box" id="cloudMembers" hidden>
     <div style="font-weight:800;margin-bottom:6px">家人名單</div>
-    <div class="help">名單上的 Google 帳號登入後，可以一起看和編輯所有旅程與總清單。只有你看得到這一區。</div>
+    <div class="help">名單上的 Google 帳號登入後，可以一起看、新增和修改所有旅程與總清單，但不能刪除。只有你看得到這一區。</div>
     <div id="memberList"></div>
     <div style="display:flex;gap:8px;margin-top:10px">
       <input id="memberEmail" type="text" inputmode="email" autocapitalize="off" autocomplete="off" placeholder="家人的 Gmail">
@@ -474,7 +474,7 @@ function renderTrips(){
       <div class="action-row">
         <button class="btn" onclick="selectTrip('${t.id}')">${t.id===db.currentTrip?'使用中':'開啟'}</button>
         <button class="btn" onclick="openEditTrip('${t.id}')">編輯</button>
-        <button class="btn" onclick="deleteTrip('${t.id}')">刪除</button>
+        ${canDelete()?`<button class="btn" onclick="deleteTrip('${t.id}')">刪除</button>`:''}
       </div>
     </div>`).join(''):'<div class="empty">尚未建立旅程。</div>'}</div>`;
 }
@@ -553,6 +553,7 @@ function supplementFromTrip(target,source,copyNotes){
   });
 }
 function deleteTrip(id){
+  if(!canDelete()) return alert(OWNER_ONLY);
   const t=db.trips.find(x=>x.id===id); if(!t)return;
   if(!confirm(`確定刪除旅程「${t.name}」？
 此旅程的應準備、打包進度與註解都會一併刪除。`)) return;
@@ -747,7 +748,7 @@ function renderMaster(){
           <button class="btn" onclick="promptAddCategory()">＋ 類別</button>
           ${masterCategoryFilter!=='全部'?`
             <button class="btn" onclick="renameCategory('${js(masterCategoryFilter)}')">改名</button>
-            <button class="btn" onclick="deleteCategory('${js(masterCategoryFilter)}')">刪除</button>
+            ${canDelete()?`<button class="btn" onclick="deleteCategory('${js(masterCategoryFilter)}')">刪除</button>`:''}
           `:''}
         </div>
 
@@ -786,7 +787,7 @@ function renderMaster(){
             <div><span class="cat ${catClass(i.cat)}">${esc(i.cat)}</span></div>
             <div class="action-row">
               <button class="btn" onclick="editMaster('${i.id}')">編輯</button>
-              <button class="btn" onclick="delMaster('${i.id}')">刪除</button>
+              ${canDelete()?`<button class="btn" onclick="delMaster('${i.id}')">刪除</button>`:''}
             </div>
           </div>`).join(''):'<div class="empty">此類別目前沒有物品。</div>'}
       </div>
@@ -821,6 +822,7 @@ function renameCategory(oldName){
   save(); render();
 }
 function deleteCategory(cat){
+  if(!canDelete()) return alert(OWNER_ONLY);
   const count=db.master.filter(i=>i.cat===cat).length;
   if(count>0) return alert(`「${cat}」目前仍有 ${count} 個物品，請先將這些物品改到其他類別後再刪除。`);
   if(!confirm(`確定刪除類別「${cat}」？`)) return;
@@ -977,6 +979,7 @@ function saveItemEdit(){
   render();
 }
 function delMaster(id){
+  if(!canDelete()) return alert(OWNER_ONLY);
   const item=db.master.find(x=>x.id===id); if(!confirm(`刪除「${item.name}」？歷史旅程中也不再顯示。`))return;
   db.master=db.master.filter(x=>x.id!==id);save();render();
 }
@@ -1066,7 +1069,7 @@ function exportShareHtml(){
   // 先清掉畫面上已產生的內容（其他旅程、登入帳號等）與登入元件，只留程式本身。
   const page=document.documentElement.cloneNode(true);
   page.querySelectorAll('main section,#tripTitle,#memberList,#cloudUser,#cloudText,#firstSyncText,#shareTripLabel,dialog select').forEach(x=>x.replaceChildren());
-  page.querySelectorAll('iframe,script[src],#cloudBtn').forEach(x=>x.remove());
+  page.querySelectorAll('iframe,script[src],#cloudBtn,label:has(#importFile)').forEach(x=>x.remove());
   page.querySelectorAll('dialog[open]').forEach(x=>x.removeAttribute('open'));
   let source='<!DOCTYPE html>\n'+page.outerHTML;
   const snapshot=JSON.stringify(shareDb).replace(/</g,'\\u003c');
@@ -1136,6 +1139,7 @@ function exportData(){
 }
 function importData(e){
   const f=e.target.files[0]; if(!f)return;
+  if(!canDelete()){ e.target.value=''; return alert(OWNER_ONLY); }
   const r=new FileReader(); r.onload=()=>{try{
     const next=JSON.parse(r.result);
     if(!Array.isArray(next?.master)||!Array.isArray(next?.trips)) throw new Error('缺少總清單或旅程');
@@ -1159,7 +1163,9 @@ function js(s=''){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'")}
 const cloudEnabled=!!FIREBASE_CONFIG && SHARE_TARGET===null;
 const BASE_KEY=KEY+'_cloud_base_'+(FIREBASE_CONFIG?.projectId||'');
 const BACKUP_KEY=KEY+'_before_cloud';
-const cloud={fb:null,loading:false,user:null,unsub:null,ready:false,asking:false,latest:null,
+const ROLE_KEY=KEY+'_cloud_role';
+const OWNER_ONLY='開啟雲端同步時，只有管理者能刪除旅程、物品、類別，或匯入 JSON。';
+const cloud={fb:null,role:null,loading:false,user:null,unsub:null,ready:false,asking:false,latest:null,
   shadow:null,pending:false,offline:false,error:'',timer:null,renderTimer:null,pressing:false};
 
 // ---------- 資料 <-> 欄位清單 ----------
@@ -1271,6 +1277,32 @@ function unionLeaves(local,remote){
   return out;
 }
 
+// ---------- 權限 ----------
+// 沒登入時資料只在本機，自己作主；登入後只有管理者能刪除（後端由 firestore.rules 把關）。
+const canDelete=()=>!cloud.user || cloud.role==='owner';
+function restoreDeleted(from,to){
+  // 家人在登出期間刪掉的東西：補回來，只同步其餘修改。類別改名（數量不變）不算刪除。
+  const out=new Map(to), et=entitySet(to);
+  from.forEach((v,k)=>{ const e=entityOf(k); if(e && !et.has(e)) out.set(k,v); });
+  const cats=m=>[...m.keys()].filter(k=>{ const p=JSON.parse(k); return p[0]==='master'&&p[1]==='cats'; });
+  if(cats(out).length<cats(from).length) cats(from).forEach(k=>{ if(!out.has(k)) out.set(k,from.get(k)); });
+  return out;
+}
+function setRole(role){
+  const changed=cloud.role!==role;
+  cloud.role=role;
+  if(role) localStorage.setItem(ROLE_KEY,JSON.stringify({uid:cloud.user.uid,role}));
+  if(changed){ cloudRender(); cloudPaint(); }
+}
+async function checkRole(user){
+  // 家人名單只有管理者讀得到，藉此判斷身分；沒網路時沿用上次結果。
+  try{ await cloud.fb.F.getDocsFromServer(cloud.fb.members); return 'owner'; }
+  catch(e){
+    if(e.code==='permission-denied') return 'member';
+    try{ const r=JSON.parse(localStorage.getItem(ROLE_KEY)||'null'); return r?.uid===user.uid?r.role:null; }catch{ return null; }
+  }
+}
+
 // ---------- 本機狀態 ----------
 function loadBase(){
   try{ const a=JSON.parse(localStorage.getItem(BASE_KEY)||'null'); return a?new Map(a):null; }catch{ return null; }
@@ -1310,7 +1342,12 @@ function cloudQueue(){
 function cloudPush(){
   clearTimeout(cloud.timer);
   if(!cloud.ready) return;
-  const F=cloud.fb.F, from=cloud.shadow, to=toLeaves(db);
+  const F=cloud.fb.F, from=cloud.shadow;
+  let to=toLeaves(db);
+  if(cloud.role!=='owner'){
+    const kept=restoreDeleted(from,to);
+    if(!sameLeaves(kept,to)){ adoptLeaves(kept); to=toLeaves(db); setTimeout(()=>alert(OWNER_ONLY+'\n\n剛才刪除的內容已經還原，其他修改會照常同步。')); }
+  }
   if(sameLeaves(from,to)) return;
   const docOf=k=>JSON.parse(k)[0];
   const fromDocs=new Set([...from.keys()].map(docOf)), toDocs=new Set([...to.keys()].map(docOf));
@@ -1399,16 +1436,22 @@ async function cloudInit(){
     const app=A.initializeApp(FIREBASE_CONFIG), auth=U.getAuth(app), fs=F.getFirestore(app);
     /*TEST-HOOK*/
     cloud.fb={U,F,auth,fs,packing:F.collection(fs,'families','home','packing'),members:F.collection(fs,'families','home','members')};
-    U.onAuthStateChanged(auth,user=>{ cloudStop(); cloud.user=user; cloud.error=''; if(user) cloudListen(); cloudPaint(); });
+    U.onAuthStateChanged(auth,user=>{ cloudStop(); cloud.user=user; cloud.role=null; cloud.error=''; cloudRender(); if(user) cloudListen(); cloudPaint(); });
   }catch(e){ console.warn('雲端元件載入失敗，先以本機模式使用',e); }
   cloud.loading=false; cloudPaint();
 }
-function cloudListen(){
-  cloudStop(); cloud.error='';
+async function cloudListen(){
+  cloudStop(); cloud.error=''; cloudPaint();
+  const user=cloud.user, run=cloud.run;
+  const role=await checkRole(user);
+  if(run!==cloud.run || user!==cloud.user) return; // 等待期間已登出或重新連線
+  if(!role){ cloud.offline=true; cloudPaint(); cloud.timer=setTimeout(cloudListen,5000); return; }
+  setRole(role);
   cloud.unsub=cloud.fb.F.onSnapshot(cloud.fb.packing,{includeMetadataChanges:true},onCloudSnapshot,e=>{ cloudStop(); cloudFail(e); });
   cloudPaint();
 }
 function cloudStop(){
+  cloud.run=(cloud.run||0)+1;
   clearTimeout(cloud.timer);
   cloud.unsub?.(); cloud.unsub=null;
   cloud.ready=cloud.pending=cloud.offline=cloud.asking=false; cloud.shadow=cloud.latest=null;
@@ -1459,12 +1502,13 @@ function cloudPaint(){
   $('#cloudBtn').hidden=false;
   $('#cloudBtn').textContent=label;
   $('#cloudText').textContent=text;
-  $('#cloudUser').textContent=cloud.user?'登入帳號：'+cloud.user.email:'';
+  $('#cloudUser').textContent=cloud.user?'登入帳號：'+cloud.user.email+(cloud.role==='owner'?'（管理者）':cloud.ready?'（家人：可新增、修改和勾選，不能刪除）':''):'';
   $('#cloudInApp').hidden=!!cloud.user||!inAppBrowser();
   $('#cloudInBtn').hidden=!!cloud.user||inAppBrowser();
   $('#cloudInBtn').disabled=!cloud.fb;
   $('#cloudRetryBtn').hidden=!(cloud.user&&cloud.error);
   $('#cloudOutBtn').hidden=!cloud.user;
+  $('#importFile').closest('label').hidden=!canDelete();
   if(!cloud.user) $('#cloudMembers').hidden=true;
 }
 function openCloudDialog(){

@@ -20,9 +20,21 @@ service cloud.firestore {
     match /families/home/members/{email} {
       allow read, write: if isOwner();
     }
-    // 行李資料：名單上的人能讀寫，但不能整份刪掉文件
+    // 行李資料：名單上的人能看、新增、修改；只有管理者能刪除旅程、物品、類別
     match /families/home/packing/{docId} {
-      allow read, create, update: if isMember();
+      function was() { return resource.data; }
+      function now() { return request.resource.data; }
+      function keepsList() {
+        return now().get('items', {}).keys().hasAll(was().get('items', {}).keys())
+          && now().get('cats', {}).size() >= was().get('cats', {}).size();
+      }
+      function keepsTrip() {
+        return (was().get('deleted', false) == true && now().get('deleted', false) == true)
+          || (now().get('deleted', false) == false && now().name is string);
+      }
+      allow read, create: if isMember();
+      allow update: if isOwner()
+        || (isMember() && (docId == 'master' ? keepsList() : keepsTrip()));
     }
     // 其他路徑一律拒絕（Firestore 預設）
   }
