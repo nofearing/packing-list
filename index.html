@@ -390,7 +390,14 @@ let masterCategoryFilter='全部';
 const SHARE_TARGET=null;
 const SHARE_INCLUDE_SHARED=false;
 // Firebase 專案設定。這組值本來就會公開在網頁裡，資料安全由 firestore.rules 把關。null＝不啟用雲端。
-const FIREBASE_CONFIG=null;
+const FIREBASE_CONFIG={
+  apiKey:'AIzaSyAdyF0kt6cn0-NWhgrlIuiA_nO96VAoNoc',
+  authDomain:'packing-list-d10ee.firebaseapp.com',
+  projectId:'packing-list-d10ee',
+  storageBucket:'packing-list-d10ee.firebasestorage.app',
+  messagingSenderId:'161733732790',
+  appId:'1:161733732790:web:c7cacbe28d0a8da0b5b917'
+};
 const $=s=>document.querySelector(s);
 const save=()=>{ localStorage.setItem(KEY,JSON.stringify(db)); cloudQueue(); };
 const trip=()=>db.trips.find(t=>t.id===db.currentTrip)||db.trips[0]||null;
